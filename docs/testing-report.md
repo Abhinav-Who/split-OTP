@@ -1,6 +1,19 @@
 # Testing report
 
-Release verification in progress. See [the development log](development-log.md) for completed checks and [the resume checkpoint](../RESUME.md) for the verification step.
+Release 1.0.0 was verified using OpenJDK 17.0.19, Maven 3.9.11, MySQL Community Server 8.4.13 and Chromium 156.
+
+| Verification | Result |
+| --- | --- |
+| `mvn clean verify` | 38 smoke, unit and MockMvc tests passed |
+| `mvn -Pmysql-it verify` | The 38 default tests and 11 integration tests against the dedicated MySQL schema passed |
+| `mvn clean package` | The 38 default tests passed and Spring Boot packaged the release JAR |
+| Packaged JAR, mock profile | Chromium passed the sign-in, incorrect-code, dashboard protection, mobile layout and sign-out checks. The Wave 5 Chromium run also exercised resend cooldown and replacement. |
+| Packaged JAR, real profile with missing settings | Startup exited with a missing Twilio configuration error |
+| Live SMS and email | Unverified. No authorized live destinations or provider credentials were supplied. |
+
+The MySQL suite verifies schema mappings, uniqueness, foreign keys, atomic consumption, concurrent issuance, resend versus verification, expiration during delivery, late acceptance, rollback, cleanup, issuance controls across sessions and secret handling. MockMvc covers login validation, CSRF, session fixation protection, verification, protected access and logout. SMTP and HTTP provider transports are stubbed in automated tests. The default test run has no database or provider dependency.
+
+Wave-by-wave results and resolved defects are recorded in [the development log](development-log.md).
 
 ## Manual mock-mode browser procedure
 

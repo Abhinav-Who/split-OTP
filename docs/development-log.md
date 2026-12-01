@@ -46,4 +46,8 @@
 
 ## Wave 7 · Finalization and packaging
 
-In progress.
+- Backend reviewed module boundaries and produced release version 1.0.0. The application has no dependencies on the banking project.
+- Integration finalized setup, MySQL, mock and real mode, test and API documentation. The Spring Boot JAR was packaged and started on Java 17.
+- QA ran `mvn clean verify`, `mvn -Pmysql-it verify` and `mvn clean package`. All 38 smoke, unit and API tests and 11 MySQL integration tests passed. Headless Chromium passed the packaged mock sign-in and logout, and the real profile rejected startup with missing Twilio configuration.
+- Live SMTP and SMS delivery remains unverified. No provider credentials or authorized live destinations were supplied.
+- Final quality gate passed for build, testing and mock-mode execution.
