@@ -4,8 +4,8 @@ Use [the original project prompt](docs/project-prompt.md) as the specification a
 
 ## Current checkpoint
 
-- Waves 1–3 passed, including MySQL integration. Wave 4 is in progress.
-- Wave 4 API integration and adapters are implemented. Run the full build with the MySQL profile and record the result. Live provider delivery requires separately authorized destinations and credentials.
+- Waves 1–4 passed for automated verification. Wave 5 is in progress.
+- Next step is to build the three screens, dashboard API and logout flow, then verify the packaged mock-mode browser workflow. Live provider delivery requires authorized destinations and credentials.
 - For the local MySQL suite, source `/workspace/split-otp-tools/mysql/test.env` and run the Maven profile `-Pmysql-it verify`. MySQL 8.4.13 was started on local port 33306.
 - In this workspace use `/workspace/split-otp-tools/mvn17` in place of `mvn`.
 - The three specified responsibilities are performed sequentially, with a separate QA pass before each gate.

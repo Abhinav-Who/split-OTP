@@ -23,4 +23,11 @@
 
 ## Wave 4 · Real delivery and authentication completion
 
+- Backend connected login, verify and resend to the OTP lifecycle and Spring Security context. Successful verification rotates the session ID and CSRF token. Auth mutations serialize within each session.
+- Integration added SMTP STARTTLS and Twilio Messages adapters, and restricted the simulated inbox to mock mode. Provider calls stay outside database transactions. The request follows the [Twilio official OpenAPI contract](https://github.com/twilio/twilio-oai/blob/main/spec/json/twilio_api_v2010.json).
+- QA ran `mvn -Pmysql-it clean verify`. All 35 smoke/API/unit tests and all 3 MySQL integration tests passed. Provider transport was stubbed. Live delivery remains unverified because no authorized destinations or provider credentials were supplied.
+- Quality gate passed for automated integration.
+
+## Wave 5 · Browser workflow
+
 In progress.
