@@ -38,4 +38,12 @@
 
 ## Wave 6 · Security and concurrency
 
+- Backend added scheduled expiration and pruning under the existing per-user lock. Spring Boot was updated to 3.5.16, with cookie-only session tracking and a same-origin content security policy.
+- Integration reviewed real/mock configuration, checked missing provider credentials and kept provider errors generic.
+- QA ran `mvn -Pmysql-it clean verify`. All 38 smoke/API/unit tests and all 11 MySQL integration tests passed. A test helper originally shadowed Mockito's `verify`; renaming the helper fixed compilation.
+- MySQL checks exercised concurrent consumption, concurrent issuance, resend versus verify, expiry and late delivery, rollback, retention and account-wide limits across sessions. Logs and normal API responses did not expose fixture secrets.
+- Quality gate passed.
+
+## Wave 7 · Finalization and packaging
+
 In progress.
