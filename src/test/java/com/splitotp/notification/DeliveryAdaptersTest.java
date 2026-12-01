@@ -97,6 +97,13 @@ class DeliveryAdaptersTest {
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("TWILIO_ACCOUNT_SID");
     }
 
+    @Test
+    void realEmailConfigurationFailsFastForMissingCredentials() {
+        var config = new RealDeliveryConfig();
+        assertThatThrownBy(() -> config.emailSender(mock(JavaMailSender.class), "", "", "", ""))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("SMTP_HOST");
+    }
+
     private String readBody(HttpRequest request) throws Exception {
         var body = new StringBuilder();
         var result = new CompletableFuture<String>();

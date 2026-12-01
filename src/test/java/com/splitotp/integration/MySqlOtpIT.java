@@ -94,7 +94,7 @@ class MySqlOtpIT extends MySqlTestSupport {
     void concurrentVerificationConsumesOnlyOnce() throws Exception {
         String id = otp.issue(user.getId()).id();
 
-        var results = race(() -> verify(id), () -> verify(id));
+        var results = race(() -> verifyChallenge(id), () -> verifyChallenge(id));
 
         assertThat(results).containsExactlyInAnyOrder(VerificationResult.VERIFIED, VerificationResult.UNAVAILABLE);
         assertThat(existing(id).getStatus()).isEqualTo(ChallengeStatus.VERIFIED);
@@ -116,7 +116,7 @@ class MySqlOtpIT extends MySqlTestSupport {
         String id = otp.issue(user.getId()).id();
         time.set(START.plusSeconds(30));
 
-        var results = race(() -> verify(id).name(), this::issueResult);
+        var results = race(() -> verifyChallenge(id).name(), this::issueResult);
 
         assertThat(results.get(1)).isEqualTo("ISSUED");
         var previous = existing(id);
@@ -151,7 +151,7 @@ class MySqlOtpIT extends MySqlTestSupport {
                     List.of(ChallengeStatus.PENDING_DELIVERY));
             assertThat(pending).hasSize(1);
             String id = pending.get(0).getId();
-            assertThat(verify(id)).isEqualTo(VerificationResult.UNAVAILABLE);
+            assertThat(verifyChallenge(id)).isEqualTo(VerificationResult.UNAVAILABLE);
 
             time.set(START.plusSeconds(30));
             var replacement = otp.issue(user.getId());
@@ -187,12 +187,12 @@ class MySqlOtpIT extends MySqlTestSupport {
         String id = otp.issue(user.getId()).id();
         var transaction = new TransactionTemplate(transactionManager);
         transaction.executeWithoutResult(status -> {
-            assertThat(verify(id)).isEqualTo(VerificationResult.VERIFIED);
+            assertThat(verifyChallenge(id)).isEqualTo(VerificationResult.VERIFIED);
             status.setRollbackOnly();
         });
 
         assertThat(existing(id).getStatus()).isEqualTo(ChallengeStatus.ACTIVE);
-        assertThat(verify(id)).isEqualTo(VerificationResult.VERIFIED);
+        assertThat(verifyChallenge(id)).isEqualTo(VerificationResult.VERIFIED);
     }
 
     @Test
@@ -237,7 +237,7 @@ class MySqlOtpIT extends MySqlTestSupport {
         return challenges.findById(id).orElseThrow();
     }
 
-    private VerificationResult verify(String id) {
+    private VerificationResult verifyChallenge(String id) {
         return otp.verify(user.getId(), id, id, CODE.substring(0, 4), CODE.substring(4));
     }
 
