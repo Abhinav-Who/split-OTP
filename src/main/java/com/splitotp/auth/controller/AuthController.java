@@ -2,7 +2,7 @@ package com.splitotp.auth.controller;
 
 import com.splitotp.auth.dto.AuthStatus;
 import com.splitotp.auth.dto.LoginRequest;
-import com.splitotp.auth.service.AuthenticationSession;
+import com.splitotp.auth.service.OtpSessionFlow;
 import com.splitotp.auth.service.PasswordAuthenticationService;
 import com.splitotp.exception.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,11 +18,11 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final PasswordAuthenticationService passwords;
-    private final AuthenticationSession sessions;
+    private final OtpSessionFlow otp;
 
-    public AuthController(PasswordAuthenticationService passwords, AuthenticationSession sessions) {
+    public AuthController(PasswordAuthenticationService passwords, OtpSessionFlow otp) {
         this.passwords = passwords;
-        this.sessions = sessions;
+        this.otp = otp;
     }
 
     @GetMapping("/csrf")
@@ -36,8 +36,7 @@ public class AuthController {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_AUTHENTICATED", "Log out before signing in again.");
         }
         var pending = passwords.authenticate(credentials.username(), credentials.password());
-        sessions.setPending(request, pending);
-        return AuthStatus.pending();
+        return otp.issue(request, pending);
     }
 
     @GetMapping("/status")
@@ -45,6 +44,6 @@ public class AuthController {
         if (principal != null) {
             return AuthStatus.authenticated();
         }
-        return sessions.pending(request) == null ? AuthStatus.anonymous() : AuthStatus.pending();
+        return otp.status(request);
     }
 }

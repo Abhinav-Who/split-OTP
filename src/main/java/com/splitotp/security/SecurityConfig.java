@@ -16,6 +16,7 @@ import org.springframework.security.web.authentication.session.ChangeSessionIdAu
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -66,10 +67,11 @@ public class SecurityConfig {
             http.requiresChannel(channel -> channel.anyRequest().requiresSecure());
         }
         return http
+                .addFilterBefore(new AuthSessionFilter(), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(rules -> rules
                         .requestMatchers("/", "/index.html", "/otp.html", "/css/**", "/js/**",
                                 "/api/auth/csrf", "/api/auth/login", "/api/auth/status",
-                                "/api/otp/verify", "/api/otp/resend", "/error").permitAll()
+                                "/api/otp/verify", "/api/otp/resend", "/api/otp/mock-inbox", "/error").permitAll()
                         .anyRequest().authenticated())
                 .securityContext(context -> context.securityContextRepository(contexts))
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))

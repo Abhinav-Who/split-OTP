@@ -4,7 +4,12 @@ import com.splitotp.auth.controller.AuthController;
 import com.splitotp.auth.service.AuthenticationSession;
 import com.splitotp.auth.service.PasswordAuthenticationService;
 import com.splitotp.auth.service.PendingAuthentication;
+import com.splitotp.auth.service.OtpSessionFlow;
+import com.splitotp.otp.controller.OtpController;
+import com.splitotp.otp.model.VerificationResult;
+import com.splitotp.otp.service.OtpService;
 import com.splitotp.security.SecurityConfig;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -13,19 +18,78 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(AuthController.class)
-@Import({SecurityConfig.class, AuthenticationSession.class})
+@WebMvcTest({AuthController.class, OtpController.class})
+@Import({SecurityConfig.class, AuthenticationSession.class, OtpSessionFlow.class})
 class PasswordApiTest {
+    private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
+    private static final String ID = "00000000-0000-0000-0000-000000000001";
     @Autowired MockMvc mvc;
     @MockitoBean PasswordAuthenticationService passwords;
+    @MockitoBean OtpService otp;
+    @MockitoBean Clock clock;
+
+    @BeforeEach
+    void setClock() {
+        when(clock.instant()).thenReturn(Clock.fixed(NOW, ZoneOffset.UTC).instant());
+    }
 
     @Test
     void passwordStageLeavesProtectedResourcesUnauthorized() throws Exception {
+        var session = login();
+
+        mvc.perform(get("/api/auth/status").session(session))
+                .andExpect(jsonPath("$.status").value("OTP_REQUIRED"));
+        mvc.perform(get("/api/dashboard").session(session))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void correctOtpPersistsAuthenticationAndRotatesSessionId() throws Exception {
+        var session = login();
+        String oldId = session.getId();
+        when(otp.verify(15, ID, ID, "0123", "9876")).thenReturn(VerificationResult.VERIFIED);
+
+        mvc.perform(post("/api/otp/verify").session(session).with(csrf()).contentType("application/json")
+                        .content("""
+                                {"challengeId":"%s","mobileOtp":"0123","emailOtp":"9876"}
+                                """.formatted(ID)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("AUTHENTICATED"));
+
+        assertThat(session.getId()).isNotEqualTo(oldId);
+        mvc.perform(get("/api/auth/status").session(session))
+                .andExpect(jsonPath("$.status").value("AUTHENTICATED"));
+    }
+
+    @Test
+    void nonStringPortionReachesAttemptCounterAndDoesNotAuthenticate() throws Exception {
+        var session = login();
+        when(otp.verify(15, ID, ID, null, "9876")).thenReturn(VerificationResult.INCORRECT);
+
+        mvc.perform(post("/api/otp/verify").session(session).with(csrf()).contentType("application/json")
+                        .content("""
+                                {"challengeId":"%s","mobileOtp":{"value":"0123"},"emailOtp":"9876"}
+                                """.formatted(ID)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OTP_INCORRECT"));
+        verify(otp).verify(15, ID, ID, null, "9876");
+        mvc.perform(get("/api/dashboard").session(session)).andExpect(status().isUnauthorized());
+    }
+
+    private MockHttpSession login() throws Exception {
+        when(otp.issue(15)).thenReturn(new OtpService.IssuedChallenge(ID, NOW.plusSeconds(120)));
+        when(otp.activeExpiration(15, ID)).thenReturn(Optional.of(NOW.plusSeconds(120)));
         when(passwords.authenticate("student", "test-password"))
                 .thenReturn(new PendingAuthentication(15, "student", null));
         var result = mvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
@@ -34,13 +98,12 @@ class PasswordApiTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OTP_REQUIRED"))
+                .andExpect(jsonPath("$.challengeId").value(ID))
+                .andExpect(jsonPath("$.expiresIn").value(120))
+                .andExpect(jsonPath("$.mobileOtp").doesNotExist())
+                .andExpect(jsonPath("$.emailOtp").doesNotExist())
                 .andReturn();
-        var session = (MockHttpSession) result.getRequest().getSession(false);
-
-        mvc.perform(get("/api/auth/status").session(session))
-                .andExpect(jsonPath("$.status").value("OTP_REQUIRED"));
-        mvc.perform(get("/api/dashboard").session(session))
-                .andExpect(status().isUnauthorized());
+        return (MockHttpSession) result.getRequest().getSession(false);
     }
 
     @Test
