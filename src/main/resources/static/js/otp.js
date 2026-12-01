@@ -11,7 +11,7 @@ const demoEmail = document.querySelector("#demo-email");
 let challengeId;
 let expiresAt = 0;
 let resendAt = 0;
-let busy = false;
+let busy = "";
 let ready = false;
 
 function secondsUntil(time) {
@@ -21,9 +21,9 @@ function secondsUntil(time) {
 function update() {
     const seconds = secondsUntil(expiresAt);
     const cooldown = secondsUntil(resendAt);
-    verify.disabled = !ready || busy || !challengeId || !seconds;
-    resend.disabled = !ready || busy || Boolean(cooldown);
-    resend.textContent = cooldown ? `Resend in ${cooldown}s` : "Resend codes";
+    verify.disabled = !ready || Boolean(busy) || !challengeId || !seconds;
+    resend.disabled = !ready || Boolean(busy) || Boolean(cooldown);
+    resend.textContent = busy === "resend" ? "Sending…" : cooldown ? `Resend in ${cooldown}s` : "Resend codes";
     if (!ready) return;
     expiry.textContent = seconds ? `Codes expire in ${seconds}s.`
         : "No active codes. Request another pair to continue.";
@@ -75,7 +75,7 @@ function handleError(error) {
 form.addEventListener("submit", async event => {
     event.preventDefault();
     if (verify.disabled) return;
-    busy = true;
+    busy = "verify";
     showMessage();
     update();
     verify.textContent = "Verifying…";
@@ -87,7 +87,7 @@ form.addEventListener("submit", async event => {
     } catch (error) {
         handleError(error);
     } finally {
-        busy = false;
+        busy = "";
         verify.textContent = "Verify and sign in";
         update();
     }
@@ -95,10 +95,9 @@ form.addEventListener("submit", async event => {
 
 resend.addEventListener("click", async () => {
     if (resend.disabled) return;
-    busy = true;
+    busy = "resend";
     showMessage();
     update();
-    resend.textContent = "Sending…";
     try {
         const status = await api("/api/otp/resend", {method: "POST"});
         form.reset();
@@ -106,7 +105,7 @@ resend.addEventListener("click", async () => {
     } catch (error) {
         handleError(error);
     } finally {
-        busy = false;
+        busy = "";
         update();
     }
 });

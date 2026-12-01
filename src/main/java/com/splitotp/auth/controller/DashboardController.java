@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.Principal;
 
 @RestController
-class DashboardController {
+public class DashboardController {
     @GetMapping("/api/dashboard")
     Dashboard dashboard(Principal principal) {
         return new Dashboard(principal.getName(), "Authentication successful");
