@@ -30,4 +30,12 @@
 
 ## Wave 5 · Browser workflow
 
+- Backend implemented the protected dashboard and POST logout, with session invalidation and a sign-in redirect for unauthenticated dashboard page access.
+- Integration built the three responsive screens using plain HTML, CSS and JavaScript. OTP timers are presentation only, and the demo inbox is indicated explicitly.
+- QA ran `mvn -Pmysql-it clean verify`. All 37 smoke/API/unit tests and all 3 MySQL integration tests passed. The first build found a package-visibility issue in the dashboard controller test, corrected before rerun.
+- QA ran the packaged JAR in mock mode in headless Chromium. Incorrect password, pending dashboard denial, resend cooldown, successful replacement, incorrect OTP, successful verification, mobile layout and logout passed.
+- Quality gate passed.
+
+## Wave 6 · Security and concurrency
+
 In progress.
