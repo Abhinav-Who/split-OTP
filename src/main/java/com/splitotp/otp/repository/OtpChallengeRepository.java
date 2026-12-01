@@ -13,11 +13,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OtpChallengeRepository extends JpaRepository<OtpChallenge, String> {
-    Optional<OtpChallenge> findByIdAndUserId(String id, long userId);
+    Optional<OtpChallenge> findByIdAndUser_Id(String id, long userId);
 
-    List<OtpChallenge> findByUserIdAndCreatedAtAfterOrderByCreatedAtAsc(long userId, Instant cutoff);
+    List<OtpChallenge> findByUser_IdAndCreatedAtAfterOrderByCreatedAtAsc(long userId, Instant cutoff);
 
-    List<OtpChallenge> findByUserIdAndStatusIn(long userId, Collection<ChallengeStatus> statuses);
+    List<OtpChallenge> findByUser_IdAndStatusIn(long userId, Collection<ChallengeStatus> statuses);
 
     @Modifying
     @Query("""

@@ -4,8 +4,9 @@ Use [the original project prompt](docs/project-prompt.md) as the specification a
 
 ## Current checkpoint
 
-- Wave 1 passed `mvn clean verify` with Java 17. Wave 2 is in progress.
-- Wave 2 source and tests are implemented. Run `mvn clean verify` and `mvn -Pmysql-it verify` on the dedicated MySQL test schema. Record the Wave 2 gate before starting Wave 3. MySQL setup is in progress.
+- Waves 1 and 2 passed, including MySQL integration. Wave 3 is in progress.
+- Next step is to implement and test the OTP lifecycle, mock delivery and transaction boundaries.
+- For the local MySQL suite, source `/workspace/split-otp-tools/mysql/test.env` and run the Maven profile `-Pmysql-it verify`. MySQL 8.4.13 was started on local port 33306.
 - In this workspace use `/workspace/split-otp-tools/mvn17` in place of `mvn`.
 - The three specified responsibilities are performed sequentially, with a separate QA pass before each gate.
 

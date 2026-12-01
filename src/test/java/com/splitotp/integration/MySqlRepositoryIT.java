@@ -35,7 +35,7 @@ class MySqlRepositoryIT extends MySqlTestSupport {
         challenges.saveAndFlush(new OtpChallenge(id, user, mac, now, now.plusSeconds(120)));
         entityManager.clear();
 
-        var found = challenges.findByIdAndUserId(id, user.getId()).orElseThrow();
+        var found = challenges.findByIdAndUser_Id(id, user.getId()).orElseThrow();
         assertThat(found.getUserId()).isEqualTo(user.getId());
         assertThat(found.getCreatedAt()).isEqualTo(now);
         assertThat(found.getOtpMac()).containsExactly(mac);
