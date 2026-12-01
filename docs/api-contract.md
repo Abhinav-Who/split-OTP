@@ -13,3 +13,7 @@ State-changing requests require the session cookie and the CSRF header returned 
 | POST | /api/auth/logout | — | 204 |
 
 Status values are `ANONYMOUS`, `OTP_REQUIRED` and `AUTHENTICATED`. During a pending session after delivery failure, the status can omit the challenge ID so the client can retry by resending. The errors use `code` and `message`. Rate-limit errors use HTTP 429 and include a `Retry-After` header. Invalid credentials and unauthorized access use 401, access and CSRF denials use 403, invalid input and invalid OTP use 400, unavailable challenges use 409, expired challenges use 410, and delivery failures use 503.
+
+The mock profile additionally offers `GET /api/otp/mock-inbox` for the active challenge in the request's pending session. It returns the two simulated portions as `mobileOtp` and `emailOtp`. An absent active inbox returns 404. The endpoint is excluded from the real profile. Login, resend and verification responses contain no OTP portions.
+
+A submission with the current challenge ID counts as an incorrect attempt when either code field is missing, non-text or fails the four-digit format. A malformed JSON body that cannot identify a challenge returns `INVALID_REQUEST`. If a delivery error leaves a pending session without an active challenge, the client can resend once the recorded limit allows it.

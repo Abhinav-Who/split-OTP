@@ -5,7 +5,7 @@ Use [the original project prompt](docs/project-prompt.md) as the specification a
 ## Current checkpoint
 
 - Waves 1–6 passed, including MySQL concurrency and the packaged mock-mode Chromium flow. Wave 7 is in progress.
-- Finalize setup and testing documentation, run clean verification and packaging, then smoke-test the release JAR and clone the latest backup. Live provider delivery requires authorized destinations and credentials.
+- Wave 7 docs and release version are in place. Run clean verification, the MySQL profile and clean packaging, then smoke-test the release JAR and clone the final backup. Live provider delivery requires authorized destinations and credentials.
 - For the local MySQL suite, source `/workspace/split-otp-tools/mysql/test.env` and run the Maven profile `-Pmysql-it verify`. MySQL 8.4.13 was started on local port 33306.
 - In this workspace use `/workspace/split-otp-tools/mvn17` in place of `mvn`.
 - The three specified responsibilities are performed sequentially, with a separate QA pass before each gate.
