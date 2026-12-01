@@ -16,4 +16,11 @@
 
 ## Wave 3 · Core Split OTP mechanism
 
+- Backend implemented uniform code generation, challenge-bound HMAC, per-user issuance limits, expiration, attempt limits, invalidation and single-use consumption.
+- Integration added separate mock SMS and email senders and an expiring in-memory demo inbox. The providers receive only their own portion.
+- QA ran `mvn -Pmysql-it clean verify`. All 27 smoke/API/unit tests and all 3 repository integration tests passed. Deterministic tests covered exact expiration and rate-limit boundaries, incorrect pairs, last-attempt success, replay and partial failure.
+- Quality gate passed.
+
+## Wave 4 · Real delivery and authentication completion
+
 In progress.
