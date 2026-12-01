@@ -4,9 +4,9 @@ Use [the original project prompt](docs/project-prompt.md) as the specification a
 
 ## Current checkpoint
 
-- Wave 1 is in progress. The checkout initially contained no commits or project files. The original prompt has been preserved.
-- The Maven foundation, MySQL schema, API contract and smoke test are in place. Next step is to run `mvn clean verify` and record the Wave 1 gate.
-- Maven is being provisioned in user-owned workspace storage. Use Java 17 for gates where available.
+- Wave 1 passed `mvn clean verify` with Java 17. Wave 2 is in progress.
+- Next step is to implement user and challenge persistence, password authentication, Spring Security and pending sessions, then run the Wave 2 tests.
+- In this workspace use `/workspace/split-otp-tools/mvn17` in place of `mvn`.
 - The three specified responsibilities are performed sequentially, with a separate QA pass before each gate.
 
 ## Saving a checkpoint
