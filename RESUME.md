@@ -5,7 +5,7 @@ Use [the original project prompt](docs/project-prompt.md) as the specification a
 ## Current checkpoint
 
 - Wave 1 passed `mvn clean verify` with Java 17. Wave 2 is in progress.
-- Next step is to implement user and challenge persistence, password authentication, Spring Security and pending sessions, then run the Wave 2 tests.
+- Wave 2 source and tests are implemented. Run `mvn clean verify` and `mvn -Pmysql-it verify` on the dedicated MySQL test schema. Record the Wave 2 gate before starting Wave 3. MySQL setup is in progress.
 - In this workspace use `/workspace/split-otp-tools/mvn17` in place of `mvn`.
 - The three specified responsibilities are performed sequentially, with a separate QA pass before each gate.
 
