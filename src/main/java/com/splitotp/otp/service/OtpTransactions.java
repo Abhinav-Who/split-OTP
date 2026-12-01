@@ -21,6 +21,9 @@ import java.util.Optional;
 
 @Service
 public class OtpTransactions {
+    private static final List<ChallengeStatus> OPEN_STATUSES =
+            List.of(ChallengeStatus.ACTIVE, ChallengeStatus.PENDING_DELIVERY);
+
     private final UserRepository users;
     private final OtpChallengeRepository challenges;
     private final OtpHasher hasher;
@@ -42,8 +45,7 @@ public class OtpTransactions {
         checkIssuanceLimits(recent, now);
 
         challenges.prune(userId, cutoff);
-        for (var challenge : challenges.findByUser_IdAndStatusIn(userId,
-                List.of(ChallengeStatus.ACTIVE, ChallengeStatus.PENDING_DELIVERY))) {
+        for (var challenge : challenges.findByUser_IdAndStatusIn(userId, OPEN_STATUSES)) {
             challenge.finish(now.isBefore(challenge.getExpiresAt())
                     ? ChallengeStatus.INVALIDATED : ChallengeStatus.EXPIRED);
         }
@@ -104,6 +106,19 @@ public class OtpTransactions {
             return VerificationResult.ATTEMPTS_EXCEEDED;
         }
         return VerificationResult.INCORRECT;
+    }
+
+    @Transactional
+    public void maintain(long userId) {
+        if (users.lockById(userId).isEmpty()) {
+            return;
+        }
+        Instant now = now();
+        challenges.prune(userId, now.minus(OtpPolicy.ISSUANCE_WINDOW));
+        for (var challenge : challenges.findByUser_IdAndStatusInAndExpiresAtLessThanEqual(
+                userId, OPEN_STATUSES, now)) {
+            challenge.finish(ChallengeStatus.EXPIRED);
+        }
     }
 
     @Transactional(readOnly = true)

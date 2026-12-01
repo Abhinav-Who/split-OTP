@@ -19,6 +19,9 @@ public interface OtpChallengeRepository extends JpaRepository<OtpChallenge, Stri
 
     List<OtpChallenge> findByUser_IdAndStatusIn(long userId, Collection<ChallengeStatus> statuses);
 
+    List<OtpChallenge> findByUser_IdAndStatusInAndExpiresAtLessThanEqual(
+            long userId, Collection<ChallengeStatus> statuses, Instant expiration);
+
     @Modifying
     @Query("""
             delete from OtpChallenge c
