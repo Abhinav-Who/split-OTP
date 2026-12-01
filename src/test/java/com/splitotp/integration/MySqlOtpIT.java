@@ -48,7 +48,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "splitotp.hmac-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+@SpringBootTest(properties = {
+        "splitotp.hmac-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "splitotp.demo.password=",
+        "splitotp.demo.email=",
+        "splitotp.demo.phone="
+})
 @ActiveProfiles("mock")
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
