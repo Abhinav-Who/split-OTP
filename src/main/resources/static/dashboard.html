@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Split OTP</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/dashboard.js" type="module"></script>
+</head>
+<body>
+  <main class="layout">
+    <aside class="context">
+      <a class="brand" href="/" aria-label="Split OTP home"><span class="brand-icon" aria-hidden="true"></span>Split OTP</a>
+      <div>
+        <h2>Protected dashboard</h2>
+        <p>This page is available after password and split-code verification.</p>
+      </div>
+    </aside>
+    <section class="panel" aria-labelledby="title">
+      <div class="success-icon" aria-hidden="true"></div>
+      <h1 id="title">You’re signed in</h1>
+      <p class="intro" id="welcome">Checking your session…</p>
+      <p id="message" class="feedback" role="alert" hidden></p>
+      <button id="logout" type="button" disabled>Sign out</button>
+    </section>
+  </main>
+</body>
+</html>

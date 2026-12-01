@@ -76,11 +76,16 @@ public class SecurityConfig {
                 .securityContext(context -> context.securityContextRepository(contexts))
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
                 .requestCache(cache -> cache.disable())
-                .logout(logout -> logout.logoutUrl("/api/auth/logout")
+                .logout(logout -> logout.logoutUrl("/api/auth/logout").deleteCookies("JSESSIONID")
                         .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
                 .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint((request, response, failure) ->
-                                error(mapper, response, 401, "AUTHENTICATION_REQUIRED", "Sign in to continue."))
+                        .authenticationEntryPoint((request, response, failure) -> {
+                            if ((request.getContextPath() + "/dashboard.html").equals(request.getRequestURI())) {
+                                response.sendRedirect(request.getContextPath() + "/");
+                                return;
+                            }
+                            error(mapper, response, 401, "AUTHENTICATION_REQUIRED", "Sign in to continue.");
+                        })
                         .accessDeniedHandler((request, response, failure) ->
                                 error(mapper, response, 403, "ACCESS_DENIED", "Access denied or CSRF token invalid.")))
                 .build();

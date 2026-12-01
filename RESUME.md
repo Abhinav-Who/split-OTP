@@ -5,7 +5,7 @@ Use [the original project prompt](docs/project-prompt.md) as the specification a
 ## Current checkpoint
 
 - Waves 1–4 passed for automated verification. Wave 5 is in progress.
-- Next step is to build the three screens, dashboard API and logout flow, then verify the packaged mock-mode browser workflow. Live provider delivery requires authorized destinations and credentials.
+- Wave 5 frontend, dashboard API and logout are implemented. Run the MySQL build and headless Chromium smoke check of the packaged mock app. Live provider delivery requires authorized destinations and credentials.
 - For the local MySQL suite, source `/workspace/split-otp-tools/mysql/test.env` and run the Maven profile `-Pmysql-it verify`. MySQL 8.4.13 was started on local port 33306.
 - In this workspace use `/workspace/split-otp-tools/mvn17` in place of `mvn`.
 - The three specified responsibilities are performed sequentially, with a separate QA pass before each gate.

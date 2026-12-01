@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify your codes · Split OTP</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/otp.js" type="module"></script>
+</head>
+<body>
+  <main class="layout">
+    <aside class="context">
+      <a class="brand" href="/" aria-label="Split OTP home"><span class="brand-icon" aria-hidden="true"></span>Split OTP</a>
+      <div>
+        <h2>Check your phone and email.</h2>
+        <p>Each channel receives four digits. Enter both sets of digits in the matching fields.</p>
+      </div>
+    </aside>
+    <section class="panel" aria-labelledby="title">
+      <h1 id="title">Verify your codes</h1>
+      <p id="expiry" class="intro">Checking your session…</p>
+      <form id="otp-form" method="post">
+        <div class="code-fields">
+          <div>
+            <label for="mobile">SMS code</label>
+            <input id="mobile" name="mobileOtp" inputmode="numeric" autocomplete="off"
+                   maxlength="4" minlength="4" pattern="[0-9]{4}" required>
+          </div>
+          <div>
+            <label for="email">Email code</label>
+            <input id="email" name="emailOtp" inputmode="numeric" autocomplete="off"
+                   maxlength="4" minlength="4" pattern="[0-9]{4}" required>
+          </div>
+        </div>
+        <p id="message" class="feedback" role="alert" hidden></p>
+        <button id="verify" type="submit" disabled>Verify and sign in</button>
+      </form>
+      <div class="actions">
+        <button id="resend" type="button" class="secondary" disabled>Resend codes</button>
+        <a id="sign-in-link" class="text-link" href="/">Back to sign in</a>
+      </div>
+      <details id="demo-inbox" class="demo-inbox" hidden>
+        <summary>Simulated delivery inbox</summary>
+        <p>Mock mode uses local codes with no SMS or email sent.</p>
+        <dl>
+          <div><dt>SMS code</dt><dd id="demo-sms"></dd></div>
+          <div><dt>Email code</dt><dd id="demo-email"></dd></div>
+        </dl>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
