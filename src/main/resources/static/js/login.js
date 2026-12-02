@@ -32,3 +32,7 @@ form.addEventListener("submit", async event => {
 });
 
 checkSession().catch(error => showMessage(error.message));
+
+if (new URLSearchParams(location.search).has("registered")) {
+    document.querySelector(".intro").textContent = "Account created. Sign in with your new username and password.";
+}

@@ -17,7 +17,8 @@ final class AuthSessionFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        return !request.getMethod().equals("POST") || !AUTH_POST_PATHS.contains(path);
+        return !path.startsWith("/api/registration/")
+                && (!request.getMethod().equals("POST") || !AUTH_POST_PATHS.contains(path));
     }
 
     @Override

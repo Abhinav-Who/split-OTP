@@ -2,26 +2,82 @@
 
 Split OTP is a Java 17 and Spring Boot application backed by MySQL. Sign-in requires a password and an eight-digit one-time code split into four SMS digits and four email digits. Successful verification opens a protected dashboard.
 
+- [Get this branch](#get-this-branch)
+- [Native prerequisites](#native-prerequisites)
+- [Optional Docker quick start](#optional-docker-quick-start)
 - [Build the JAR](#build-the-jar)
 - [Prepare MySQL](#prepare-mysql)
 - [Run locally in mock mode](#run-locally-in-mock-mode)
+- [Create an account](#create-an-account)
 - [Deploy with real SMS and email](#deploy-with-real-sms-and-email)
 - [Run the tests](#run-the-tests)
 - [Troubleshoot setup](#troubleshoot-setup)
 
-## Build the JAR
+## Get this branch
 
-Install a Java 17 JDK and Maven 3.6.3 or newer. If you already have the runnable JAR, go to [Prepare MySQL](#prepare-mysql). To build from source, clone the `work` branch or extract the source ZIP and open the folder containing `pom.xml`.
+For a new checkout, use PowerShell or Ubuntu WSL:
 
 ```sh
-git clone --branch work https://github.com/Abhinav-Who/split-OTP.git
+git clone --branch signup-real-delivery https://github.com/Abhinav-Who/split-OTP.git
 cd split-OTP
+```
+
+If you already cloned the repository, open that folder and run:
+
+```sh
+git status --short
+git fetch origin
+git switch --track origin/signup-real-delivery
+```
+
+If the branch already exists locally, run `git switch signup-real-delivery` followed by `git pull --ff-only`. Save local edits before switching if Git reports a conflict. Run the commands below from the folder containing `pom.xml`.
+
+## Native prerequisites
+
+| Environment | Install and run here |
+| --- | --- |
+| Ubuntu 24.04 in WSL | Open the Ubuntu terminal. Run the install commands below there, then use the WSL launch block. |
+| Windows PowerShell | Install a [JDK 17](https://adoptium.net/temurin/releases/?version=17), [Maven](https://maven.apache.org/install.html) and [MySQL Community Server 8](https://dev.mysql.com/downloads/mysql/). Add their command directories to PATH, set `JAVA_HOME` to the JDK, then open a new PowerShell window. Use the Windows launch block. |
+
+For Ubuntu 24.04 in WSL:
+
+```bash
+sudo apt update
+sudo apt install git openjdk-17-jdk maven mysql-server openssl curl
+sudo service mysql start
+```
+
+The native sequence is [Build the JAR](#build-the-jar), [Prepare MySQL](#prepare-mysql), [Run locally in mock mode](#run-locally-in-mock-mode), then [Create an account](#create-an-account). Keep Java and MySQL in the same environment. You can use Edge on Windows with either setup.
+
+## Optional Docker quick start
+
+1. Install and start [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with Linux containers. Use Windows PowerShell, or enable your distribution under **Settings → Resources → WSL Integration** to run the same commands inside WSL. Run `docker info` to confirm your terminal can reach Docker.
+2. Open your checkout of the project and change to the folder containing `compose.yaml`.
+3. Start the app and its database from that folder:
+
+   ```sh
+   docker compose up --build -d
+   docker compose logs -f app
+   ```
+
+4. Wait for `Started SplitOtpApplication`. Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) in your Windows browser and follow [Create an account](#create-an-account). For a quick sign-in test, use the preconfigured `demo_user` account with password `split-otp-demo`.
+5. Press **Ctrl+C** to exit the log view. Run `docker compose down` to stop the services. The local database volume persists across runs.
+
+Compose builds and tests the app with Java 17 and Maven, starts MySQL, and configures mock delivery. The demo credentials and signing key are for local testing only. For a manual setup with an existing MySQL installation or a standalone JAR, follow the sections below.
+
+If port 3000 is already in use, set `$env:SPLIT_OTP_PORT = '3001'` in PowerShell or run `export SPLIT_OTP_PORT=3001` in WSL before starting Compose, then open [http://127.0.0.1:3001/](http://127.0.0.1:3001/). If startup fails, run `docker compose ps -a` and `docker compose logs app db` from the project folder.
+
+## Build the JAR
+
+Build from the project folder. If you already have the JAR built from this branch, go to [Prepare MySQL](#prepare-mysql).
+
+```sh
 java -version
 mvn -version
 mvn clean package
 ```
 
-A successful build creates `target/split-otp-authentication-1.0.0.jar` in the project folder. This is the runnable Spring Boot JAR.
+Check that `mvn -version` reports JDK 17 and Maven 3.6.3 or newer. Wait for `BUILD SUCCESS`. A successful build creates `target/split-otp-authentication-1.0.0.jar` in the project folder. This is the runnable Spring Boot JAR.
 
 In **IntelliJ IDEA**, open the folder containing `pom.xml` as a Maven project, set the project SDK to Java 17, and use **Maven → Lifecycle → clean**, then **package**. Run the JAR using one of the terminal instructions below. Maven's `deploy` goal publishes artifacts to a configured Maven repository and is unnecessary for running the web application.
 
@@ -44,6 +100,7 @@ CREATE DATABASE IF NOT EXISTS split_otp;
 CREATE USER IF NOT EXISTS 'split_otp'@'localhost' IDENTIFIED BY RANDOM PASSWORD;
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES
     ON split_otp.* TO 'split_otp'@'localhost';
+EXIT;
 ```
 
 Copy the generated password to your password manager. If the account already exists, use its current password. If you lost it and the account is dedicated to this app, an administrator can reset it with `ALTER USER 'split_otp'@'localhost' IDENTIFIED BY RANDOM PASSWORD;`.
@@ -58,13 +115,11 @@ Type the **MySQL account password** when prompted. The result should show `split
 
 ## Run locally in mock mode
 
-Mock mode sends no external messages. It displays both OTP portions in the **Simulated delivery inbox** after the password step. Keep the mock server local to your machine.
-
-On the first run, use a demo sign-in password of at least 12 characters and at most 72 UTF-8 bytes. The example username is `demo_user`. On later runs, use the demo account's original password in the browser. Startup provisioning creates the account only when the configured username is absent.
+Mock mode shows both code halves in the **Simulated delivery inbox** and sends no external messages. Keep the mock app on your machine. The launch blocks ask for the **MySQL app account password**. Choose your separate **browser password** later on the **Create account** page.
 
 ### WSL or Linux
 
-Open the project folder containing `pom.xml`. For example, run `cd /mnt/d/split_otp/split-OTP` if that is where you cloned it. Paste the entire Bash block. It prompts for the MySQL password first, then for the browser login password. Password entry is hidden. WSL users opening the page in Windows Edge can set `OPEN_FROM_WINDOWS=yes` if Windows localhost forwarding has failed before.
+Open the project folder containing `pom.xml`. For example, run `cd /mnt/d/split_otp/split-OTP` if that is where you cloned it. Paste the entire Bash block. It prompts for the MySQL app account password with input hidden. WSL users opening the page in Windows Edge can set `OPEN_FROM_WINDOWS=yes` if Windows localhost forwarding has failed before.
 
 ```bash
 (
@@ -87,13 +142,6 @@ Open the project folder containing `pom.xml`. For example, run `cd /mnt/d/split_
   OTP_HMAC_KEY=${OTP_HMAC_KEY:-$(openssl rand -base64 32)}
   [[ -n "$OTP_HMAC_KEY" ]] || exit 1
   export OTP_HMAC_KEY
-  export DEMO_USERNAME=demo_user
-  export DEMO_EMAIL=demo@example.test
-  export DEMO_PHONE=+15550100000
-  read -rsp 'Demo login password: ' DEMO_PASSWORD || exit 1
-  echo
-  export DEMO_PASSWORD
-
   echo "After startup, open http://$APP_ADDRESS:$PORT/"
   exec java -jar target/split-otp-authentication-1.0.0.jar --server.address="$APP_ADDRESS"
 )
@@ -119,23 +167,22 @@ if (-not $env:OTP_HMAC_KEY) {
     $env:OTP_HMAC_KEY = [Convert]::ToBase64String($bytes)
 }
 
-$env:DEMO_USERNAME = 'demo_user'
-$env:DEMO_EMAIL = 'demo@example.test'
-$env:DEMO_PHONE = '+15550100000'
-$env:DEMO_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Demo login password' -AsSecureString)).Password
-
+Write-Host "After startup, open http://127.0.0.1:$env:PORT/"
 java -jar .\target\split-otp-authentication-1.0.0.jar
 ```
 
-Environment variables set in PowerShell or WSL are scoped to the shell that launches Java. Enter the passwords again after opening a new terminal.
+If you set `OPEN_FROM_WINDOWS=yes` in WSL, use the printed WSL IP URL in Edge. If the default localhost URL fails, follow [Troubleshoot setup](#troubleshoot-setup).
 
-### Try the sign-in flow
+Open the printed URL after the log says `Started SplitOtpApplication`. Leave that terminal open. Use **Ctrl+C** to stop Java. In PowerShell, close the launch terminal after stopping the app to clear its environment values.
 
-1. Wait for `Started SplitOtpApplication` and leave the terminal open.
-2. Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/), or the printed WSL IP URL if you chose that option.
-3. Sign in as `demo_user` with the **demo login password**. Expand **Simulated delivery inbox** on the verification screen.
-4. Enter the four digits from each channel and choose **Verify and sign in**. The protected dashboard should show your username.
-5. Choose **Sign out**. Use **Ctrl+C** in the Java terminal when you want to stop the app.
+## Create an account
+
+1. On the sign-in page, choose **Create account**. Enter an unused username and a browser password of at least 12 characters and at most 72 UTF-8 bytes. For mock testing you can use `learn@example.test` and `+15550100000`.
+2. Select **Review contact details**, confirm both destinations, then select **Send verification codes**.
+3. Expand **Simulated delivery inbox** in mock mode. In real mode, check your phone and email. Enter each four-digit code in its matching field and choose **Verify and create account**.
+4. Sign in with the username and browser password from step 1. Sign-in sends a fresh pair of codes. Enter that pair to reach the dashboard.
+
+In mock mode, use the **Simulated delivery inbox**. In real mode, the server sends to the confirmed destinations through the configured SMTP and Twilio accounts. The browser keeps a pending registration for up to ten minutes. Each pair expires after two minutes and resends replace both halves. Contact details can be shared across accounts. Usernames are unique.
 
 ## Deploy with real SMS and email
 
@@ -161,11 +208,6 @@ DB_USERNAME=split_otp
 DB_PASSWORD="<MySQL account password>"
 OTP_HMAC_KEY="<Base64-encoded 32-byte key>"
 
-DEMO_USERNAME=demo_user
-DEMO_PASSWORD="<initial sign-in password>"
-DEMO_EMAIL="<authorized recipient email>"
-DEMO_PHONE="<authorized recipient number in E.164 format>"
-
 SMTP_HOST="<provider SMTP hostname>"
 SMTP_PORT=587
 SMTP_USERNAME="<SMTP username>"
@@ -182,7 +224,7 @@ SERVER_SSL_KEY_STORE_TYPE=PKCS12
 SERVER_SSL_KEY_STORE_PASSWORD="<keystore password>"
 ```
 
-Spring Boot provisions the sign-in account at first startup when all three `DEMO_PASSWORD`, `DEMO_EMAIL`, and `DEMO_PHONE` values are supplied. Once it exists, remove all three provisioning values from the environment file if the account is managed in MySQL. The stored destinations govern delivery. Use authorized recipients and provider-verified sender identities. SMTP uses authenticated STARTTLS. [Twilio Messages API contract](https://github.com/twilio/twilio-oai/blob/main/spec/json/twilio_api_v2010.json)
+Self-service signup creates user accounts after verification. Keep provider credentials in the environment file. SMTP uses authenticated STARTTLS on port 587. In Twilio, check that your sender supports SMS, enable the destination country as needed, and complete any sender registration the country requires. [Twilio Messages API contract](https://github.com/twilio/twilio-oai/blob/main/spec/json/twilio_api_v2010.json)
 
 ### Start the service
 
@@ -219,12 +261,12 @@ If you already use a TLS-terminating reverse proxy, configure HTTPS there and re
 
 ### Verify the deployment
 
-1. Open your configured HTTPS hostname and port, for example `https://otp.example.com:8443/`.
-2. Sign in with the provisioned account. Confirm that the SMS half and email half reach their authorized destinations. The simulated inbox is available only in mock mode.
-3. Submit both portions and confirm that the dashboard opens. Sign out and confirm that protected access requires sign-in again.
-4. Check application logs and both providers' delivery status if a real message fails. A provider accepting a submission can still report a delivery failure later.
+1. Verify your SMTP sender and confirm that your Twilio sender can deliver to the destination country. Trial accounts can require recipient verification.
+2. Open the deployed HTTPS URL, such as `https://otp.example.com:8443/`, and choose **Create account**. Use an email address and phone number you control for the first test.
+3. Confirm that both messages arrive. Enter both code halves and then sign in with the new account. Sign-in sends a fresh pair.
+4. Check application logs and both providers' delivery status if a message fails. A provider can accept a message and report a delivery failure later.
 
-Keep the service single-instance unless you add shared HTTP session storage. The application limits OTP issuance per user, but has no separate password-attempt throttle. Configure that control at the trusted gateway before exposing the sign-in page publicly. Live delivery depends on your SMTP and Twilio accounts and must be checked on your deployment.
+Keep the service single-instance. Pending signups and signup rate limits are held in memory and reset when the process restarts. Share both session storage and rate limits before scaling to multiple instances. The application limits OTP issuance per user, but has no separate password-attempt throttle. Configure that control at the trusted gateway before exposing the sign-in page publicly. Live delivery depends on your SMTP and Twilio accounts and must be checked on your deployment.
 
 ## Run the tests
 
@@ -255,13 +297,17 @@ The default suite runs without MySQL. Integration tests use the dedicated schema
 | --- | --- |
 | Maven says there is no POM | Run Maven from the directory containing `pom.xml`. In WSL, `find /mnt/d/split_otp -maxdepth 4 -name pom.xml` locates it for the example workspace. |
 | IntelliJ shows a deploy repository error | Run Maven **package**. If the log already shows Spring Boot repackaged the JAR, you can run it directly. |
+| The app reports that port 3000 is in use | Change `PORT` to `3001` in your native launch block and use the printed URL. For Docker, set `SPLIT_OTP_PORT` as shown in the quick start. |
 | WSL says `Unable to access jarfile` | Use `target/split-otp-authentication-1.0.0.jar` with a forward slash. Check that the file exists and your current directory is the project root. |
 | MySQL error 1396 on `CREATE USER` | Check whether `'split_otp'@'localhost'` already exists and reuse it. |
 | JDBC says `Connection refused` | Start MySQL and verify its host and port with the TCP client command in [Prepare MySQL](#prepare-mysql). Windows and WSL can have different localhost addresses. |
 | MySQL says `using password: NO` | Start Java from the shell where you set `DB_PASSWORD`, or rerun the complete launch block and enter the database account password. |
 | MySQL says `using password: YES` and `Access denied` | Test the same username, password, host, and port with the MySQL TCP client. If the client succeeds but Java fails, check whether `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, or `SPRING_DATASOURCE_PASSWORD` overrides the launcher settings. |
-| Edge refuses `127.0.0.1:3000`, but the app started in WSL | In a second WSL tab, run `curl -I http://127.0.0.1:3000/`. If WSL returns HTTP 200, stop Java in the first tab and rerun the WSL launch block with `OPEN_FROM_WINDOWS=yes`. Open the printed WSL IP URL once startup completes. |
-| Demo login fails after choosing a new password | An existing account keeps the password from its first successful provisioning. Use the original browser password. |
+| Edge refuses `127.0.0.1:3000`, but the app started in WSL | In a second WSL tab, run `curl -I http://127.0.0.1:3000/`. If WSL returns HTTP 200, stop Java in the first tab and rerun the WSL launch block with `OPEN_FROM_WINDOWS=yes`. Open the printed WSL IP URL once startup completes. If the first curl also refuses the connection, check the launch terminal for a startup error. |
+| Sign-in says invalid username or password | Use the username and browser password from **Create account**. If registration is still pending, finish both code halves first. For a local test with a forgotten password, you can create an account with another unused username. |
+| **Create account** is missing | Check `git branch --show-current` for `signup-real-delivery`. Rebuild, stop the old Java process, and start the newly built JAR. |
+| Real OTP arrives on only one channel | Check Twilio message status and SMTP delivery logs. Review the destinations and sender settings. Wait for the resend cooldown, then use the newest pair. |
+| Real verification redirects to HTTPS or loses the session | Open the configured HTTPS hostname and port. For a reverse proxy, confirm the app sees the request as HTTPS and the browser accepts its Secure session cookie. |
 | Real-mode startup reports missing SMTP or Twilio settings | Confirm that the service loads the correct environment file. Check the variable names and restart after editing the file. |
 
 ## Project documentation

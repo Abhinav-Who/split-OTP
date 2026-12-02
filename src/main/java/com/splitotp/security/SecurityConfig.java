@@ -69,9 +69,9 @@ public class SecurityConfig {
         return http
                 .addFilterBefore(new AuthSessionFilter(), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(rules -> rules
-                        .requestMatchers("/", "/index.html", "/otp.html", "/css/**", "/js/**",
+                        .requestMatchers("/", "/index.html", "/otp.html", "/register.html", "/css/**", "/js/**",
                                 "/api/auth/csrf", "/api/auth/login", "/api/auth/status",
-                                "/api/otp/verify", "/api/otp/resend", "/api/otp/mock-inbox", "/error").permitAll()
+                                "/api/registration/**", "/api/otp/verify", "/api/otp/resend", "/api/otp/mock-inbox", "/error").permitAll()
                         .anyRequest().authenticated())
                 .securityContext(context -> context.securityContextRepository(contexts))
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))

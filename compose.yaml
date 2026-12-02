@@ -1,0 +1,39 @@
+# Local mock testing with disposable credentials.
+services:
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SPLIT_OTP_PORT:-3000}:3000"
+    environment:
+      SPRING_PROFILES_ACTIVE: mock
+      SERVER_ADDRESS: 0.0.0.0
+      DB_URL: jdbc:mysql://db:3306/split_otp?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      DB_USERNAME: split_otp
+      DB_PASSWORD: split-otp-local-db
+      OTP_HMAC_KEY: MAnVWezLqrtQhwwUs2ZJTiNNBmTDCQIdRaO8wqb/n/s=
+      DEMO_USERNAME: demo_user
+      DEMO_PASSWORD: split-otp-demo
+      DEMO_EMAIL: demo@example.test
+      DEMO_PHONE: "+15550100000"
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: split_otp
+      MYSQL_USER: split_otp
+      MYSQL_PASSWORD: split-otp-local-db
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:

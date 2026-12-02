@@ -18,6 +18,7 @@
     </aside>
     <section class="panel" aria-labelledby="title">
       <h1 id="title">Verify your codes</h1>
+      <p id="destinations" class="intro" hidden></p>
       <p id="expiry" class="intro">Checking your session…</p>
       <form id="otp-form" method="post">
         <div class="code-fields">
@@ -37,6 +38,7 @@
       </form>
       <div class="actions">
         <button id="resend" type="button" class="secondary" disabled>Resend codes</button>
+        <button id="edit-contacts" type="button" class="secondary" hidden>Edit contact details</button>
         <a id="sign-in-link" class="text-link" href="/">Back to sign in</a>
       </div>
       <details id="demo-inbox" class="demo-inbox" hidden>

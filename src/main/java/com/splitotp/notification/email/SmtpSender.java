@@ -22,7 +22,7 @@ public class SmtpSender implements NotificationSender {
         message.setFrom(from);
         message.setTo(delivery.destination());
         message.setSubject("Your Split OTP email code");
-        message.setText("Email code: " + delivery.portion() + "\nEnter this code only on the sign-in page.");
+        message.setText("Email code: " + delivery.portion() + "\nEnter this code only on the Split OTP verification screen.");
         try {
             mail.send(message);
         } catch (MailException failure) {

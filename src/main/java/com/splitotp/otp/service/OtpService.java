@@ -5,7 +5,6 @@ import com.splitotp.notification.DeliveryException;
 import com.splitotp.notification.NotificationSender;
 import com.splitotp.notification.OtpDelivery;
 import com.splitotp.otp.model.ChallengeStatus;
-import com.splitotp.otp.model.OtpPolicy;
 import com.splitotp.otp.model.VerificationResult;
 import com.splitotp.security.OtpGenerator;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -39,10 +38,8 @@ public class OtpService {
         boolean delivered = false;
         ChallengeStatus status;
         try {
-            smsSender.send(new OtpDelivery(id, reservation.phone(), otp.substring(0, OtpPolicy.PORTION_LENGTH),
-                    reservation.expiresAt()));
-            emailSender.send(new OtpDelivery(id, reservation.email(), otp.substring(OtpPolicy.PORTION_LENGTH),
-                    reservation.expiresAt()));
+            OtpDelivery.sendSplit(smsSender, emailSender, id, reservation.phone(), reservation.email(),
+                    otp, reservation.expiresAt());
             delivered = true;
         } catch (DeliveryException failure) {
             // Provider failures are reported generically after the transaction clears the MAC.
